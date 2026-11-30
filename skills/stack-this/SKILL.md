@@ -1,6 +1,6 @@
 ---
 name: stack-this
-description: Take a large diff — typically a branch an implement loop finished — and slice it into a stack of dependent GitHub PRs so it can be reviewed in readable pieces. Use when the user says "stack this", has a big diff or oversized branch to split for review, or wants stacked PRs from finished work.
+description: Take a large diff — typically a branch `implement` finished — and slice it into a stack of dependent GitHub PRs so it can be reviewed in readable pieces. Use when the user says "stack this", has a big diff or oversized branch to split for review, or wants stacked PRs from finished work.
 argument-hint: "Nothing (the branch since the default branch, or the working-tree diff), or a branch/range"
 ---
 
@@ -8,7 +8,7 @@ Take a finished diff and slice it into a stack of pull requests a reviewer can a
 
 ## The input
 
-By default the current branch since its merge-base with the default branch (`git diff <merge-base>...HEAD`) — a finished `implement-loop` branch, whose brief nets out of that diff — or the working-tree diff when there is one. A branch or range, if one was given. Read the whole diff before slicing: the cut lines come from what the diff actually contains, not from how the work happened to be built.
+By default the current branch since its merge-base with the default branch (`git diff <merge-base>...HEAD`) or the working-tree diff when there is one. A branch or range, if one was given. Read the whole diff before slicing: the cut lines come from what the diff actually contains, not from how the work happened to be built.
 
 Only where the work ships by pull request — a git repo with a remote the user reviews in. A scratch build or a repo with no remote has nothing to stack: say so and stop.
 

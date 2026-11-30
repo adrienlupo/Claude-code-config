@@ -1,6 +1,6 @@
 ---
 name: deep-review
-description: Get a committed diff — a branch, or a whole stack of PRs — as clean as it can be before the user's own review, design first. Use when the user says "deep review", has a diff from implement-loop or stack-this, or wants a branch clean before a human reads it.
+description: Get a committed diff — a branch, or a whole stack of PRs — as clean as it can be before the user's own review, design first. Use when the user says "deep review", has a diff from implement or stack-this, or wants a branch clean before a human reads it.
 argument-hint: "Nothing, or a ref as the fixed point; --design-twice, --publish"
 ---
 
@@ -14,7 +14,7 @@ Committed changes only — `git diff <fixed point>...HEAD`, three-dot. The fixed
 
 ## 2. The intent
 
-The gate judges the code against what it was meant to do. Take the first found: a `deliverable` brief (`.deliverable/brief.md`, or once the loop has removed it, `git show "$(git log -1 --format=%H --diff-filter=D -- .deliverable/brief.md)^:.deliverable/brief.md"`); a linked issue; the PR description(s); the commit messages; failing all, one question to the user — "what was this change meant to do?" Never guess it.
+The gate judges the code against what it was meant to do. Take the first found: an `implement` brief (`brief.md` in the session's scratchpad, or, after a cloud run, the definitions in the body of the branch's last commit); a linked issue; the PR description(s); the commit messages; failing all, one question to the user — "what was this change meant to do?" Never guess it.
 
 ## 3. Agents
 
