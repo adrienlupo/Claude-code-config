@@ -4,7 +4,7 @@ description: Build against definitions of done and finish only when each one pas
 argument-hint: "Nothing, or a brief"
 ---
 
-A **brief** is a goal and its definitions of done. The work is finished when every definition passes its check on the real output. You build in this session, yourself.
+A **brief** is a goal and its definitions of done. The work is finished when every definition passes its check on the real output. You are the architect and the orchestrator: you write the brief, dispatch agents, read their verdicts and decide. Agents build, run the checks and review.
 
 ## 1. The brief
 
@@ -29,27 +29,35 @@ When a definition points at an image the user pasted, get it onto disk next to t
 python3 ~/.claude/skills/implement/scripts/extract_session_images.py <scratchpad>/assets/
 ```
 
-Save the brief as `brief.md` in the session's scratchpad, where a compaction can't reword it. When you wrote it, show it and wait for the user's yes — to build here, or to send it to the cloud (last section).
+Save the brief as `brief.md` in the session's scratchpad, where a compaction can't reword it. When you wrote it, show it and wait for the user's yes — to run it here, or to send it to the cloud (last section).
 
-## 2. Build
+## 2. Agents
 
-Run the repo's tests, typecheck and lint once before the first edit: what already fails is the baseline.
+Your context has to last the whole run, and every file, diff, log or screenshot that enters it stays there. So you hold the brief, the verdicts and git; source, diffs, test output and pages stay with agents. When a verdict puzzles you, send the question and the paths to an agent.
 
-The brief is fixed once agreed, and `Out of scope` is a wall. A definition that proves wrong or impossible as written is the user's call.
+Load `ventilate` and dispatch every agent through a Workflow script with its `run()`, launched by `scriptPath` with `ventilate`'s two checks around it; this skill's instruction to call Workflow is the user's opt-in. `ventilate`'s Choosing gives each role its model: builders climb the ladder, the verifier is the gate, whoever runs the checks or the suite is a capture. Scripts, logs and screenshots go in `implement/<stamp>/` in the scratchpad.
 
-## 3. Check
+Every agent answers through a `schema`: a status, the command it ran, a `tail` of at most 15 lines, and paths — the files it changed, full logs and screenshots saved in the run directory. Pass a path on to the next agent; leave the file unopened.
 
-Run every check on the real output — the page, the endpoint, the command's result — then the suite. A red check is fixed in the code: the check stays as strict as its definition.
+## 3. Build
 
-Done when one pass, run after the last edit, shows every definition green and no suite failure beyond the baseline.
+A capture runs the repo's tests, typecheck and lint once before any builder: what already fails is the baseline, saved in the run directory.
 
-Then a **verifier**: one fresh agent that has seen none of the work, given the brief and how to reach the output. It refutes each definition against the real output and returns pass or fail with its evidence. A refuted definition is red again. Dispatch it when the run is unattended, when the diff spans more than five files, or when a check is a judgement (design, copy, feel).
+Builders run one after another, each on the tree the last one left. A builder gets the brief's path, the definitions it owns with their checks, the baseline's path and, on a retry, the words that failed it. Its prompt carries the rules: the brief is fixed, `Out of scope` is a wall, and a red check is fixed in the code — the check stays as strict as its definition. It returns whether its checks pass and the files it changed.
 
-A definition red the same way three passes running is the user's call: stop there.
+A definition that proves wrong or impossible as written is the user's call.
 
-## 4. Report
+## 4. Review
 
-For each definition: met or not, with its evidence — the command and the tail of its output, or a screenshot's path. Then what is left for the user to decide.
+After the builders, a capture runs every check on the real output — the page, the endpoint, the command's result — then the suite against the baseline. A red definition or a new suite failure goes back to a builder, one rung up, with the words that failed it.
+
+All green: the **verifier**, a fresh agent that has seen none of the work, given the brief and how to reach the output. It refutes each definition against the real output, never the diff, and returns pass or fail with its evidence. A refuted definition is red again. It runs on every run.
+
+Done when the last verifier, run after the last edit, passes every definition and the suite shows no failure beyond the baseline. A definition red the same way three passes running, or red at the ladder's top rung, is the user's call: stop there.
+
+## 5. Report
+
+For each definition: met or not, with the verifier's evidence — the command and the tail of its output, or a screenshot's path. Then `ventilate`'s `ventilation:` line, and what is left for the user to decide.
 
 ## In the cloud
 
@@ -61,4 +69,4 @@ A cloud session clones the pushed branch and sees none of this conversation: the
 claude --cloud "$(cat <absolute path to cloud-prompt.md>)"
 ```
 
-**Running unattended** (`CLAUDE_CODE_REMOTE` is set). Nobody answers: a question becomes a gap in the report, and the verifier always runs. Work on a branch named after the goal when the session starts on the default one: the default branch takes no push. Finish with one commit — the goal as subject, and in the body each definition as the brief words it, marked met or with its gap — and `git push -u origin HEAD`. Open no PR: that's `pr`.
+**Running unattended** (`CLAUDE_CODE_REMOTE` is set). Nobody answers: a question becomes a gap in the report. Work on a branch named after the goal when the session starts on the default one: the default branch takes no push. Finish with one commit — the goal as subject, and in the body each definition as the brief words it, marked met or with its gap — and `git push -u origin HEAD`. Open no PR: that's `pr`.
